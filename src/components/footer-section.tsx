@@ -61,9 +61,9 @@ const LIGHT_DIGIT_TILE_STYLE: React.CSSProperties = {
 
 const SECTION_LINKS = [
   { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
   { label: "Stack", href: "#stack" },
   { label: "Projects", href: "#work" },
+  { label: "Articles", href: "#articles" },
   { label: "Contact", href: "#contact" },
 ];
 

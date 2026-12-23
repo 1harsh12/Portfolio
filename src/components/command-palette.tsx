@@ -80,22 +80,6 @@ const HomeIcon = ({ className }: IconProps) => (
   </svg>
 );
 
-const UserIcon = ({ className }: IconProps) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
-);
-
 const StackIcon = ({ className }: IconProps) => (
   <svg
     className={className}
@@ -404,18 +388,12 @@ export function CommandPalette() {
   const navigateProject = useCallback(
     (index: number) => {
       if (pathname === "/") {
-        const track = document.querySelector<HTMLElement>('[data-stacking-track="projects"]');
+        const track = document.getElementById("work");
         if (track) {
           const trackTop = track.getBoundingClientRect().top + window.scrollY;
-          const scrollable = Math.max(0, track.offsetHeight - window.innerHeight * 0.65);
-          const ratio = PROJECT_ENTRIES.length > 1 ? index / (PROJECT_ENTRIES.length - 1) : 0;
-          window.scrollTo({ top: trackTop + ratio * scrollable - 40, behavior: "smooth" });
-          window.history.replaceState(null, "", "#work");
-          return;
-        }
-        const section = document.getElementById("work");
-        if (section) {
-          section.scrollIntoView({ behavior: "smooth" });
+          const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+          const ratio = PROJECT_ENTRIES.length > 1 ? (index + 0.5) / PROJECT_ENTRIES.length : 0;
+          window.scrollTo({ top: trackTop + ratio * scrollable, behavior: "smooth" });
           window.history.replaceState(null, "", "#work");
           return;
         }
@@ -445,19 +423,10 @@ export function CommandPalette() {
         id: "nav-home",
         group: "Navigation",
         label: "Home",
-        description: "Hero showcase and scroll preview",
-        keywords: "home top hero landing portfolio start",
+        description: "Parallax intro and scroll preview",
+        keywords: "home top hero intro parallax landing portfolio start",
         icon: HomeIcon,
         action: { kind: "section", sectionId: "home" },
-      },
-      {
-        id: "nav-about",
-        group: "Navigation",
-        label: "About",
-        description: "Interactive 3D ID card and quick prompts",
-        keywords: "about id card lanyard badge bio profile",
-        icon: UserIcon,
-        action: { kind: "section", sectionId: "about" },
       },
       {
         id: "nav-stack",
@@ -472,10 +441,19 @@ export function CommandPalette() {
         id: "nav-work",
         group: "Navigation",
         label: "Projects",
-        description: "Stacking project showcase",
-        keywords: "projects selected work stacking cards portfolio showcase",
+        description: "Parallax strip project showcase",
+        keywords: "projects selected work strip slider parallax portfolio showcase",
         icon: BriefcaseIcon,
         action: { kind: "section", sectionId: "work" },
+      },
+      {
+        id: "nav-articles",
+        group: "Navigation",
+        label: "Articles",
+        description: "Notes & writing with pixelated scroll reveals",
+        keywords: "articles writing notes blog essays reading pixelated",
+        icon: FileTextIcon,
+        action: { kind: "section", sectionId: "articles" },
       },
       {
         id: "nav-contact",

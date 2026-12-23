@@ -8,7 +8,7 @@ import Image from "next/image";
 export function HeroScrollDemo() {
   return (
     <section
-      id="home"
+      id="preview"
       className="relative flex flex-col overflow-hidden pb-16 pt-10"
     >
       {/* Subtle architectural dot canvas that melts seamlessly into the page */}

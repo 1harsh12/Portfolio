@@ -160,7 +160,7 @@ export function TechStackSection() {
         className="flex flex-col items-center gap-2.5 text-center"
       >
         <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-zinc-500">
-          02 · Stack
+          01 · Stack
         </span>
         <h2 className="text-2xl font-medium tracking-tight text-zinc-500 dark:text-zinc-400 sm:text-3xl">
           Tools &amp; technologies I{" "}

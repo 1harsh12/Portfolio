@@ -56,22 +56,6 @@ const StackIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const AboutIcon = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
-);
-
 const SparklesIcon = ({ className }: { className?: string }) => (
   <svg
     className={className}
@@ -120,7 +104,22 @@ const MailIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const SECTION_IDS = ["home", "about", "stack", "work", "contact"] as const;
+const BookIcon = ({ className }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+  </svg>
+);
+
+const SECTION_IDS = ["home", "stack", "work", "articles", "contact"] as const;
 
 function scrollToSection(sectionId: string) {
   const target = document.getElementById(sectionId);
@@ -168,16 +167,6 @@ export function Navbar() {
       },
     },
     {
-      id: "about",
-      icon: AboutIcon,
-      label: "About",
-      active: activeId === "about",
-      onClick: () => {
-        setActiveId("about");
-        scrollToSection("about");
-      },
-    },
-    {
       id: "stack",
       icon: StackIcon,
       label: "Stack",
@@ -195,6 +184,16 @@ export function Navbar() {
       onClick: () => {
         setActiveId("work");
         scrollToSection("work");
+      },
+    },
+    {
+      id: "articles",
+      icon: BookIcon,
+      label: "Articles",
+      active: activeId === "articles",
+      onClick: () => {
+        setActiveId("articles");
+        scrollToSection("articles");
       },
     },
     {
