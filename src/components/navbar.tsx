@@ -6,6 +6,7 @@ import { Dock } from "@/components/ui/dock";
 import type { DockItem } from "@/components/ui/dock";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SearchTrigger } from "@/components/command-palette";
+import { openRei } from "@/lib/rei";
 
 const HomeIcon = ({ className }: { className?: string }) => (
   <svg
@@ -211,7 +212,7 @@ export function Navbar() {
       icon: SparklesIcon,
       label: "Ask REI",
       dividerBefore: true,
-      onClick: () => router.push("/rei"),
+      onClick: () => openRei(),
     },
     {
       id: "resume",
@@ -223,7 +224,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="pointer-events-none fixed left-3 top-1/2 z-50 -translate-y-1/2 sm:left-5">
+      <header className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 sm:bottom-auto sm:left-5 sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2">
         <nav aria-label="Primary" className="pointer-events-auto">
           <Dock items={navItems} />
         </nav>

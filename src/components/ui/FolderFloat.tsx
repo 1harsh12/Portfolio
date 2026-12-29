@@ -148,12 +148,12 @@ export default function FolderFloat({
   drift = 0.5,
   onSelect,
   onOpenChange,
-  folderColor = "#303034",
-  frontColor = "#414145",
-  paperColor = "#f5f5f5",
+  folderColor = "#1b3596",
+  frontColor = "#2649c4",
+  paperColor = "#f6f5f0",
   itemColor = "#ffffff",
-  itemTextColor = "#18181b",
-  labelColor = "#fafafa",
+  itemTextColor = "#17181c",
+  labelColor = "#f6f5f0",
   width = 216,
   height = 152,
   radius = 15,
@@ -223,7 +223,7 @@ export default function FolderFloat({
       const valid = next as PillSize[];
       setSizes((prev) =>
         prev.length === valid.length &&
-        prev.every((s, i) => s.w === valid[i].w && s.h === valid[i].h)
+          prev.every((s, i) => s.w === valid[i].w && s.h === valid[i].h)
           ? prev
           : valid
       );
@@ -435,7 +435,7 @@ export default function FolderFloat({
     };
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
   };
 
   const move = (e: React.PointerEvent<HTMLButtonElement>, i: number) => {
@@ -466,7 +466,7 @@ export default function FolderFloat({
     e.currentTarget.removeAttribute("data-drag");
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
   };
 
   const hover = trigger === "hover";
@@ -481,21 +481,21 @@ export default function FolderFloat({
       onPointerEnter={
         hover
           ? (e) => {
-              if (e.pointerType === "mouse") set(true);
-            }
+            if (e.pointerType === "mouse") set(true);
+          }
           : undefined
       }
       onPointerLeave={
         hover
           ? (e) => {
-              if (
-                e.pointerType === "mouse" &&
-                !world.current.drag &&
-                !e.currentTarget.querySelector(":focus-visible")
-              ) {
-                set(false);
-              }
+            if (
+              e.pointerType === "mouse" &&
+              !world.current.drag &&
+              !e.currentTarget.querySelector(":focus-visible")
+            ) {
+              set(false);
             }
+          }
           : undefined
       }
       onBlur={(e) => {

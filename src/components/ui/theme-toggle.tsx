@@ -56,7 +56,7 @@ export function ThemeToggle({ className }: { className?: string }) {
 
     // Origin is the exact pixel center of the destination thumb circle.
     const rect = el.getBoundingClientRect();
-    const x = next === "light" ? rect.right - 18 : rect.left + 18;
+    const x = next === "light" ? rect.right - 19 : rect.left + 19;
     const y = rect.top + rect.height / 2;
     const endRadius =
       Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 160;
@@ -74,9 +74,11 @@ export function ThemeToggle({ className }: { className?: string }) {
         const transition = doc.startViewTransition!(() => {
           applyTheme(next);
         });
-        transition.finished.finally(() => {
-          transitioningRef.current = false;
-        });
+        transition.finished
+          .catch(() => undefined)
+          .finally(() => {
+            transitioningRef.current = false;
+          });
       } catch {
         applyTheme(next);
         transitioningRef.current = false;
@@ -109,10 +111,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={`Switch to ${isLight ? "dark" : "light"} mode`}
       onClick={(event) => runToggle(event.currentTarget)}
       className={cn(
-        "relative inline-flex h-9 w-[72px] shrink-0 cursor-pointer items-center justify-between rounded-full border p-1 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400",
-        isLight
-          ? "border-zinc-200 bg-white shadow-[0_6px_18px_-8px_rgba(0,0,0,0.2)]"
-          : "border-white/15 bg-zinc-900/90 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)]",
+        "relative inline-flex h-9 w-[72px] shrink-0 cursor-pointer items-center justify-between rounded-full border border-[var(--line)] bg-[var(--surface)] p-1 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
         className
       )}
     >
@@ -120,18 +119,18 @@ export function ThemeToggle({ className }: { className?: string }) {
       <motion.span
         aria-hidden="true"
         animate={{ x: isLight ? 34 : 0 }}
-        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
-          "pointer-events-none absolute left-1 top-1 h-7 w-7 rounded-full transition-colors duration-300",
-          isLight ? "bg-zinc-200/85" : "bg-zinc-800"
+          "pointer-events-none absolute left-1 top-1 h-7 w-7 rounded-full transition-colors duration-200",
+          isLight ? "bg-[#ebbf47]" : "bg-[#6d8df5]"
         )}
       />
 
       {/* Moon icon (left) */}
       <span
         className={cn(
-          "relative z-10 flex h-7 w-7 items-center justify-center transition-colors duration-300",
-          isLight ? "text-zinc-800" : "text-zinc-100"
+          "relative z-10 flex h-7 w-7 items-center justify-center transition-colors duration-200",
+          isLight ? "text-[#595d67]" : "text-[#14151a]"
         )}
       >
         <svg
@@ -139,7 +138,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -151,8 +150,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       {/* Sun icon (right) */}
       <span
         className={cn(
-          "relative z-10 flex h-7 w-7 items-center justify-center transition-colors duration-300",
-          isLight ? "text-zinc-800" : "text-zinc-500"
+          "relative z-10 flex h-7 w-7 items-center justify-center transition-colors duration-200",
+          isLight ? "text-[#17181c]" : "text-[#a1a5b3]"
         )}
       >
         <svg

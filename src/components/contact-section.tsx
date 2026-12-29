@@ -41,14 +41,13 @@ const CHANNELS: ContactChannel[] = [
     label: "WhatsApp",
     value: CONTACT_CONFIG.whatsappNumber
       ? CONTACT_CONFIG.whatsappDisplay
-      : "Add your number in contact-section.tsx",
+      : "Not configured yet",
     badge: "Fast",
     href: CONTACT_CONFIG.whatsappNumber
       ? `https://wa.me/${CONTACT_CONFIG.whatsappNumber}`
       : "",
     external: true,
-    tintClass:
-      "bg-emerald-500/12 text-emerald-600 ring-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-400/20",
+    tintClass: "bg-[#e4f3ec] text-[#266c50] dark:bg-[#1d3028] dark:text-[#6ed0a8]",
     icon: (
       <svg
         className="h-5 w-5"
@@ -67,10 +66,9 @@ const CHANNELS: ContactChannel[] = [
   {
     id: "email",
     label: "Email",
-    value: CONTACT_CONFIG.email || "Add your email in contact-section.tsx",
+    value: CONTACT_CONFIG.email || "Not configured yet",
     href: CONTACT_CONFIG.email ? `mailto:${CONTACT_CONFIG.email}` : "",
-    tintClass:
-      "bg-[#3d8bff]/12 text-[#2b74e8] ring-[#3d8bff]/20 dark:bg-[#3d8bff]/15 dark:text-[#66a4ff] dark:ring-[#3d8bff]/25",
+    tintClass: "bg-[#e7ecfb] text-[#2649c4] dark:bg-[#1f2640] dark:text-[#86a2f8]",
     icon: (
       <svg
         className="h-5 w-5"
@@ -92,10 +90,9 @@ const CHANNELS: ContactChannel[] = [
     label: "Phone",
     value: CONTACT_CONFIG.phoneHref
       ? CONTACT_CONFIG.phoneDisplay
-      : "Add your phone in contact-section.tsx",
+      : "Not configured yet",
     href: CONTACT_CONFIG.phoneHref,
-    tintClass:
-      "bg-violet-500/12 text-violet-600 ring-violet-500/20 dark:bg-violet-500/15 dark:text-violet-400 dark:ring-violet-400/20",
+    tintClass: "bg-[#fbf3d9] text-[#87680d] dark:bg-[#342d1a] dark:text-[#f0cf6b]",
     icon: (
       <svg
         className="h-5 w-5"
@@ -116,11 +113,10 @@ const CHANNELS: ContactChannel[] = [
     label: "LinkedIn",
     value: CONTACT_CONFIG.linkedinUrl
       ? "Connect on LinkedIn"
-      : "Add your LinkedIn in contact-section.tsx",
+      : "Not configured yet",
     href: CONTACT_CONFIG.linkedinUrl,
     external: true,
-    tintClass:
-      "bg-sky-500/12 text-sky-600 ring-sky-500/20 dark:bg-sky-500/15 dark:text-sky-400 dark:ring-sky-400/20",
+    tintClass: "bg-[#eceaf9] text-[#473c96] dark:bg-[#26223d] dark:text-[#a99ef0]",
     icon: (
       <svg
         className="h-5 w-5"
@@ -165,7 +161,7 @@ export function ContactSection() {
     email: string;
     message: string;
   }) =>
-    `Hello,\n\nTopic: ${data.topic}\nName: ${data.name.trim() || "Visitor"}\nEmail: ${data.email.trim() || "N/A"}\n\n${data.message.trim()}`;
+    `Hi Harsh,\n\nTopic: ${data.topic}\nName: ${data.name.trim() || "Visitor"}\nEmail: ${data.email.trim() || "N/A"}\n\n${data.message.trim()}`;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -186,7 +182,7 @@ export function ContactSection() {
     });
 
     setReceipt({
-      reference: `#MSG-${String(seqRef.current).padStart(4, "0")}`,
+      reference: `#HKC-${String(seqRef.current).padStart(4, "0")}`,
       date: dateLabel,
       topic,
       name: cleanName,
@@ -242,6 +238,21 @@ export function ContactSection() {
     });
   };
 
+  const handleCopyDraft = async (data: SubmittedSummary) => {
+    try {
+      await navigator.clipboard.writeText(buildDraftText(data));
+      setNotice({
+        kind: "success",
+        text: "Copied message draft to clipboard.",
+      });
+    } catch {
+      setNotice({
+        kind: "info",
+        text: "Could not access clipboard — please copy your message manually.",
+      });
+    }
+  };
+
   const resetToForm = () => {
     setReceipt(null);
     setNotice(null);
@@ -253,28 +264,22 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative w-full border-t border-zinc-200 px-6 py-24 dark:border-white/10 sm:px-20 lg:px-24"
+      className="relative w-full border-t border-[var(--line)] bg-[var(--background)] px-6 py-24 sm:px-20 lg:px-24"
     >
       <div className="mx-auto w-full max-w-5xl">
         {/* Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-12 flex flex-col items-center gap-2.5 text-center sm:mb-14"
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-12 flex flex-col items-center gap-2 text-center sm:mb-14"
         >
-          <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-zinc-500">
-            04 · Contact
-          </span>
-          <h2 className="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-4xl">
-            Get in{" "}
-            <span className="bg-gradient-to-r from-[#3d8bff] to-zinc-950 bg-clip-text text-transparent dark:to-white">
-              Touch
-            </span>
+          <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] text-[var(--foreground)] sm:text-4xl">
+            Get in touch
           </h2>
-          <p className="max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-            Reach out for collaborations, roles, or a quick conversation about building on the web.
+          <p className="max-w-md text-pretty text-sm leading-relaxed text-[var(--muted)]">
+            Reach out for backend &amp; agentic AI roles, collaborations, or a quick technical chat.
           </p>
         </motion.div>
 
@@ -286,33 +291,33 @@ export function ContactSection() {
               const cardContent = (
                 <>
                   <span
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105 ${channel.tintClass}`}
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${channel.tintClass}`}
                   >
                     {channel.icon}
                   </span>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-950 dark:text-white">
+                      <span className="text-sm font-semibold tracking-[-0.01em] text-[var(--foreground)]">
                         {channel.label}
                       </span>
                       {channel.badge && (
-                        <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
+                        <span className="rounded-full bg-[#e4f3ec] px-2 py-0.5 text-[10px] font-semibold text-[#266c50] dark:bg-[#1d3028] dark:text-[#6ed0a8]">
                           {channel.badge}
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 truncate text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-0.5 truncate text-sm text-[var(--muted)]">
                       {channel.value}
                     </p>
                   </div>
 
                   <svg
-                    className="h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-950 dark:text-zinc-500 dark:group-hover:text-white"
+                    className="h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--foreground)]"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.9"
+                    strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"
@@ -324,17 +329,17 @@ export function ContactSection() {
               );
 
               const cardClasses =
-                "group flex w-full items-center gap-4 rounded-2xl border border-zinc-200 bg-white/85 p-4 text-left shadow-[0_10px_30px_-20px_rgba(0,0,0,0.16)] backdrop-blur-sm transition-[border-color,background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-white hover:shadow-[0_16px_36px_-20px_rgba(0,0,0,0.2)] dark:border-white/10 dark:bg-zinc-950/75 dark:shadow-[0_14px_34px_-22px_rgba(0,0,0,0.8)] dark:hover:border-white/20 dark:hover:bg-zinc-900/80";
+                "group flex w-full items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--surface-muted)]/60";
 
               return (
                 <motion.div
                   key={channel.id}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{
-                    duration: 0.42,
-                    delay: index * 0.06,
+                    duration: 0.3,
+                    delay: index * 0.04,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                 >
@@ -366,35 +371,26 @@ export function ContactSection() {
             })}
           </div>
 
-          {/* Right: Send a Message Form Card */}
+          {/* Right: Flat Send a Message Form Card */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white/90 p-6 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.2)] backdrop-blur-sm dark:border-white/12 dark:bg-zinc-950/80 dark:shadow-[0_28px_72px_-28px_rgba(0,0,0,0.85)] sm:p-8"
+            transition={{ duration: 0.35, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8"
           >
-            {/* Subtle corner accent */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-[#3d8bff]/12 blur-3xl dark:bg-[#3d8bff]/15"
-            />
-
             <div className="relative z-10">
               {/* Card Header */}
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3d8bff] opacity-55" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#3d8bff]" />
-                  </span>
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-950 dark:text-white">
-                    {receipt ? "Message Summary" : "Send a Message"}
-                  </h3>
-                </div>
+                <h3 className="text-sm font-semibold tracking-[-0.01em] text-[var(--foreground)]">
+                  {receipt ? "Message summary" : "Send a message"}
+                </h3>
 
-                <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
-                  {receipt ? receipt.reference : "Direct Dispatch"}
+                <span
+                  className={`rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-medium text-[var(--muted)] ${receipt ? "font-mono" : ""
+                    }`}
+                >
+                  {receipt ? receipt.reference : "Direct dispatch"}
                 </span>
               </div>
 
@@ -410,7 +406,7 @@ export function ContactSection() {
                   >
                     <ReceiptPrinter
                       title="Dispatch Receipt"
-                      subtitle="Portfolio Contact"
+                      subtitle="Harsh Kumar Chaurasia"
                       reference={receipt.reference}
                       date={receipt.date}
                       fields={[
@@ -436,8 +432,8 @@ export function ContactSection() {
                           exit={{ opacity: 0, y: -4 }}
                           className={`w-full rounded-xl border px-3.5 py-2.5 text-center text-xs leading-relaxed ${
                             notice.kind === "success"
-                              ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                              : "border-[#3d8bff]/25 bg-[#3d8bff]/8 text-zinc-700 dark:text-zinc-300"
+                              ? "border-[#47ab83]/45 bg-[#e4f3ec] text-[#266c50] dark:border-[#47ab83]/35 dark:bg-[#1d3028] dark:text-[#6ed0a8]"
+                              : "border-[var(--line)] bg-[var(--surface-muted)] text-[var(--foreground)]"
                           }`}
                         >
                           {notice.text}
@@ -449,23 +445,31 @@ export function ContactSection() {
                       <button
                         type="button"
                         onClick={() => handleOpenEmail(receipt)}
-                        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] dark:bg-white dark:text-zinc-950"
+                        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#17181c] px-4 text-xs font-semibold text-[#f6f5f0] transition-opacity hover:opacity-88 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:bg-[#f3f2ed] dark:text-[#14151a]"
                       >
-                        Open Email
+                        Open email
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleWhatsApp(receipt)}
-                        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-emerald-700 transition-[background-color,border-color,transform] hover:border-emerald-500/50 hover:bg-emerald-500/15 active:scale-[0.98] dark:text-emerald-400"
+                        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#47ab83]/40 bg-[#e4f3ec] px-4 text-xs font-semibold text-[#266c50] transition-colors hover:border-[#47ab83] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47ab83] dark:bg-[#1d3028] dark:text-[#6ed0a8]"
                       >
                         WhatsApp
                       </button>
 
                       <button
                         type="button"
+                        onClick={() => handleCopyDraft(receipt)}
+                        className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        Copy draft
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={resetToForm}
-                        className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 px-4 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-white/12 dark:text-zinc-300 dark:hover:bg-white/10"
+                        className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         Send another
                       </button>
@@ -483,10 +487,24 @@ export function ContactSection() {
                   >
                     {/* Topic Selector */}
                     <div>
-                      <span className="mb-2.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-500">
+                      <span className="mb-2.5 block text-xs font-medium text-[var(--muted)]">
                         What is this about?
                       </span>
-                      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Message topic">
+                      <div
+                        className="flex flex-wrap gap-2"
+                        role="radiogroup"
+                        aria-label="Message topic"
+                        onKeyDown={(e) => {
+                          if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)) return;
+                          e.preventDefault();
+                          const idx = TOPICS.indexOf(topic);
+                          const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+                          const next = TOPICS[(idx + delta + TOPICS.length) % TOPICS.length];
+                          setTopic(next);
+                          const buttons = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+                          buttons[(idx + delta + TOPICS.length) % TOPICS.length]?.focus();
+                        }}
+                      >
                         {TOPICS.map((item) => {
                           const active = topic === item;
                           return (
@@ -494,12 +512,13 @@ export function ContactSection() {
                               key={item}
                               type="button"
                               role="radio"
+                              tabIndex={active ? 0 : -1}
                               aria-checked={active}
                               onClick={() => setTopic(item)}
-                              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] active:scale-[0.97] ${
+                              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                                 active
-                                  ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
-                                  : "border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-white/12 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:bg-white/[0.08]"
+                                  ? "border-[#17181c] bg-[#17181c] text-[#f6f5f0] dark:border-[#f3f2ed] dark:bg-[#f3f2ed] dark:text-[#14151a]"
+                                  : "border-[var(--line)] bg-[var(--background)] text-[var(--muted)] hover:border-[var(--foreground)]/35 hover:text-[var(--foreground)]"
                               }`}
                             >
                               {item}
@@ -512,46 +531,53 @@ export function ContactSection() {
                     {/* Name + Email Row */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <label className="flex flex-col gap-1.5">
-                        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
-                          Your Name <span className="text-[#3d8bff]">*</span>
+                        <span className="text-xs font-medium text-[var(--muted)]">
+                          Your name <span className="text-[#df6649]">*</span>
                         </span>
                         <input
                           type="text"
+                          name="name"
+                          autoComplete="name"
                           required
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          placeholder="Alex Chen"
-                          className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-[border-color,background-color,box-shadow] focus:border-[#3d8bff] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#3d8bff]/15 dark:border-white/12 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#3d8bff] dark:focus:bg-zinc-900/70"
+                          placeholder="Alex Chen…"
+                          className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]/70 transition-colors focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25"
                         />
                       </label>
 
                       <label className="flex flex-col gap-1.5">
-                        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
-                          Email Address <span className="text-[#3d8bff]">*</span>
+                        <span className="text-xs font-medium text-[var(--muted)]">
+                          Email address <span className="text-[#df6649]">*</span>
                         </span>
                         <input
                           type="email"
+                          name="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          spellCheck={false}
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="alex@domain.com"
-                          className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-[border-color,background-color,box-shadow] focus:border-[#3d8bff] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#3d8bff]/15 dark:border-white/12 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#3d8bff] dark:focus:bg-zinc-900/70"
+                          placeholder="alex@domain.com…"
+                          className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]/70 transition-colors focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25"
                         />
                       </label>
                     </div>
 
                     {/* Message */}
                     <label className="flex flex-col gap-1.5">
-                      <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
-                        Message <span className="text-[#3d8bff]">*</span>
+                      <span className="text-xs font-medium text-[var(--muted)]">
+                        Message <span className="text-[#df6649]">*</span>
                       </span>
                       <textarea
+                        name="message"
                         required
                         rows={4}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Tell me about your project, idea, or questions..."
-                        className="w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-3 text-sm leading-relaxed text-zinc-950 placeholder:text-zinc-400 transition-[border-color,background-color,box-shadow] focus:border-[#3d8bff] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#3d8bff]/15 dark:border-white/12 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#3d8bff] dark:focus:bg-zinc-900/70"
+                        placeholder="Tell me about your project, idea, or questions…"
+                        className="w-full resize-none rounded-xl border border-[var(--line)] bg-[var(--background)] px-3.5 py-3 text-sm leading-relaxed text-[var(--foreground)] placeholder:text-[var(--muted)]/70 transition-colors focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25"
                       />
                     </label>
 
@@ -566,8 +592,8 @@ export function ContactSection() {
                           exit={{ opacity: 0, y: -4 }}
                           className={`rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
                             notice.kind === "success"
-                              ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                              : "border-[#3d8bff]/25 bg-[#3d8bff]/8 text-zinc-700 dark:text-zinc-300"
+                              ? "border-[#47ab83]/45 bg-[#e4f3ec] text-[#266c50] dark:border-[#47ab83]/35 dark:bg-[#1d3028] dark:text-[#6ed0a8]"
+                              : "border-[var(--line)] bg-[var(--surface-muted)] text-[var(--foreground)]"
                           }`}
                         >
                           {notice.text}
@@ -579,10 +605,10 @@ export function ContactSection() {
                     <div className="flex flex-col gap-2.5 sm:flex-row">
                       <button
                         type="submit"
-                        className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-[opacity,transform] hover:opacity-90 active:scale-[0.985] dark:bg-white dark:text-zinc-950"
+                        className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#17181c] px-5 text-sm font-semibold text-[#f6f5f0] transition-opacity hover:opacity-88 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:bg-[#f3f2ed] dark:text-[#14151a]"
                       >
                         <svg
-                          className="h-3.5 w-3.5"
+                          className="h-4 w-4"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -594,13 +620,13 @@ export function ContactSection() {
                           <path d="M22 2 11 13" />
                           <path d="M22 2 15 22l-4-9-9-4Z" />
                         </svg>
-                        Send Message
+                        Send message
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleWhatsApp()}
-                        className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700 transition-[background-color,border-color,transform] hover:border-emerald-500/50 hover:bg-emerald-500/15 active:scale-[0.985] dark:text-emerald-400"
+                        className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#47ab83]/40 bg-[#e4f3ec] px-5 text-sm font-semibold text-[#266c50] transition-colors hover:border-[#47ab83] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47ab83] dark:bg-[#1d3028] dark:text-[#6ed0a8]"
                       >
                         WhatsApp
                       </button>
@@ -612,7 +638,7 @@ export function ContactSection() {
                         href={CONTACT_CONFIG.googleFormUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mx-auto inline-flex items-center gap-1 text-xs text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                        className="mx-auto inline-flex items-center gap-1 text-xs text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
                       >
                         Prefer Google Forms? Open form in external tab
                         <svg

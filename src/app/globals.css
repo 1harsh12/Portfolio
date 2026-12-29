@@ -2,22 +2,64 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-canvas: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--foreground);
+  --color-ink-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
+
 :root {
   color-scheme: light;
-  --background: #fafafa;
-  --foreground: #09090b;
+  --background: #f6f5f0;
+  --surface: #ffffff;
+  --surface-muted: #eceae1;
+  --foreground: #17181c;
+  --muted: #585c66;
+  --line: #d8d5ca;
+  --accent: #2649c4;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #09090b;
-  --foreground: #fafafa;
+  --background: #14151a;
+  --surface: #1c1e25;
+  --surface-muted: #262933;
+  --foreground: #f3f2ed;
+  --muted: #a3a7b4;
+  --line: #313542;
+  --accent: #6d8df5;
+}
+
+html {
+  scroll-padding-top: 24px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv01";
+  text-rendering: optimizeLegibility;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+section[id] {
+  scroll-margin-top: 16px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 @property --theme-reveal {
@@ -30,6 +72,7 @@ body {
   from {
     --theme-reveal: 0px;
   }
+
   to {
     --theme-reveal: var(--theme-end-radius, 2200px);
   }
@@ -47,27 +90,24 @@ body {
 
 ::view-transition-new(root) {
   z-index: 9999;
-  -webkit-mask-image: radial-gradient(
-    circle at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%),
-    #000 max(0px, calc(var(--theme-reveal) - 160px)),
-    rgb(0 0 0 / 0.82) max(0px, calc(var(--theme-reveal) - 85px)),
-    rgb(0 0 0 / 0.3) max(0px, calc(var(--theme-reveal) - 20px)),
-    transparent var(--theme-reveal)
-  );
-  mask-image: radial-gradient(
-    circle at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%),
-    #000 max(0px, calc(var(--theme-reveal) - 160px)),
-    rgb(0 0 0 / 0.82) max(0px, calc(var(--theme-reveal) - 85px)),
-    rgb(0 0 0 / 0.3) max(0px, calc(var(--theme-reveal) - 20px)),
-    transparent var(--theme-reveal)
-  );
-  animation: theme-wash-reveal 760ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  -webkit-mask-image: radial-gradient(circle at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%),
+      #000 max(0px, calc(var(--theme-reveal) - 140px)),
+      rgb(0 0 0 / 0.85) max(0px, calc(var(--theme-reveal) - 70px)),
+      rgb(0 0 0 / 0.3) max(0px, calc(var(--theme-reveal) - 16px)),
+      transparent var(--theme-reveal));
+  mask-image: radial-gradient(circle at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%),
+      #000 max(0px, calc(var(--theme-reveal) - 140px)),
+      rgb(0 0 0 / 0.85) max(0px, calc(var(--theme-reveal) - 70px)),
+      rgb(0 0 0 / 0.3) max(0px, calc(var(--theme-reveal) - 16px)),
+      transparent var(--theme-reveal));
+  animation: theme-wash-reveal 620ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
 @keyframes tech-marquee-left {
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
     transform: translate3d(-50%, 0, 0);
   }
@@ -77,22 +117,76 @@ body {
   from {
     transform: translate3d(-50%, 0, 0);
   }
+
   to {
     transform: translate3d(0, 0, 0);
   }
 }
 
 .tech-marquee-left {
-  animation: tech-marquee-left 32s linear infinite;
+  animation: tech-marquee-left 56s linear infinite;
 }
 
 .tech-marquee-right {
-  animation: tech-marquee-right 32s linear infinite;
+  animation: tech-marquee-right 56s linear infinite;
+}
+
+@keyframes star-twinkle {
+
+  0%,
+  100% {
+    opacity: calc(var(--star-opacity, 0.8) * 0.6);
+  }
+
+  50% {
+    opacity: var(--star-opacity, 0.8);
+  }
+}
+
+.star-twinkle {
+  animation: star-twinkle var(--twinkle-dur, 7s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@keyframes cloud-drift {
+
+  0%,
+  100% {
+    transform: translate3d(-1.5%, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(1.5%, 0, 0);
+  }
+}
+
+.cloud-drift {
+  animation: cloud-drift var(--cloud-dur, 65s) ease-in-out var(--cloud-delay, 0s) infinite;
+}
+
+@keyframes cursor-blink {
+
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: cursor-blink 1.4s step-end infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .tech-marquee-left,
-  .tech-marquee-right {
+  .tech-marquee-right,
+  .star-twinkle,
+  .cloud-drift,
+  .cursor-blink {
     animation: none;
   }
 }

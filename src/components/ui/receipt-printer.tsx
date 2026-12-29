@@ -118,17 +118,17 @@ function ReceiptPaper({
   | "statusLabel"
 >) {
   return (
-    <div className="px-5 pt-6 pb-8 font-mono text-[11px] leading-[15px] text-zinc-800">
-      <p className="text-center text-xs font-semibold tracking-[0.2em] text-zinc-950">
+    <div className="px-5 pt-6 pb-8 font-mono text-[11px] leading-[15px] text-[#1a2124]">
+      <p className="text-center text-xs font-semibold tracking-[0.2em] text-[#111517]">
         {(title ?? "DISPATCH").toUpperCase()}
       </p>
-      {subtitle && <p className="mt-0.5 text-center text-zinc-500">{subtitle}</p>}
-      {date && <p className="text-center text-zinc-500">{date}</p>}
-      {reference && <p className="text-center text-zinc-500">Ref {reference}</p>}
+      {subtitle && <p className="mt-0.5 text-center text-[#586368]">{subtitle}</p>}
+      {date && <p className="text-center text-[#586368]">{date}</p>}
+      {reference && <p className="text-center text-[#586368]">Ref {reference}</p>}
 
       <p
         aria-hidden="true"
-        className="my-[8px] overflow-hidden whitespace-nowrap text-zinc-300"
+        className="my-[8px] overflow-hidden whitespace-nowrap text-[#c9cfcc]"
       >
         {"- ".repeat(40)}
       </p>
@@ -137,10 +137,10 @@ function ReceiptPaper({
         <div className="flex flex-col gap-1.5">
           {fields.map((field) => (
             <div className="flex items-start justify-between gap-3" key={field.label}>
-              <span className="shrink-0 uppercase tracking-[0.08em] text-zinc-500">
+              <span className="shrink-0 uppercase tracking-[0.08em] text-[#586368]">
                 {field.label}
               </span>
-              <span className="min-w-0 break-words text-right font-medium text-zinc-900">
+              <span className="min-w-0 break-words text-right font-medium text-[#111517]">
                 {field.value}
               </span>
             </div>
@@ -152,14 +152,14 @@ function ReceiptPaper({
         <>
           <p
             aria-hidden="true"
-            className="my-[8px] overflow-hidden whitespace-nowrap text-zinc-300"
+            className="my-[8px] overflow-hidden whitespace-nowrap text-[#c9cfcc]"
           >
             {"- ".repeat(40)}
           </p>
-          <p className="mb-1 text-[10px] uppercase tracking-[0.12em] text-zinc-500">
+          <p className="mb-1 text-[10px] uppercase tracking-[0.12em] text-[#586368]">
             Message
           </p>
-          <p className="max-h-24 overflow-hidden break-words whitespace-pre-wrap text-[11px] leading-[15px] text-zinc-800">
+          <p className="max-h-24 overflow-hidden break-words whitespace-pre-wrap text-[11px] leading-[15px] text-[#1a2124]">
             {message}
           </p>
         </>
@@ -167,14 +167,14 @@ function ReceiptPaper({
 
       <p
         aria-hidden="true"
-        className="my-[8px] overflow-hidden whitespace-nowrap text-zinc-300"
+        className="my-[8px] overflow-hidden whitespace-nowrap text-[#c9cfcc]"
       >
         {"- ".repeat(40)}
       </p>
 
-      <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-950">
+      <div className="flex items-center justify-between text-[11px] font-semibold text-[#17181c]">
         <span>Status</span>
-        <span className="uppercase tracking-[0.08em] text-emerald-700">
+        <span className="uppercase tracking-[0.08em] text-[#266c50]">
           {statusLabel ?? "Logged"}
         </span>
       </div>
@@ -182,14 +182,14 @@ function ReceiptPaper({
       <div aria-hidden="true" className="mt-4 flex h-8 justify-center gap-px">
         {BARS.map((width, i) => (
           <span
-            className={i % 2 ? "bg-transparent" : "bg-zinc-900"}
+            className={i % 2 ? "bg-transparent" : "bg-[#111517]"}
             key={`bar-${i.toString()}`}
             style={{ width }}
           />
         ))}
       </div>
 
-      <p className="mt-3 text-center text-[10px] text-zinc-500">
+      <p className="mt-3 text-center text-[10px] text-[#586368]">
         {footerText ?? "Pull down to tear off"}
       </p>
     </div>
@@ -317,13 +317,7 @@ export default function ReceiptPrinter({
         s.hidden = s.feedTarget;
       }
       placeAtSlot(-s.hidden);
-      const printer = printerRef.current;
-      if (printer) {
-        const buzz = s.pause > 0 ? 0 : Math.sin(performance.now() / 9) * 0.4;
-        printer.style.transform = `translate3d(${buzz.toFixed(2)}px,0,0)`;
-      }
       if (s.hidden === 0 && s.feedTarget === 0) {
-        if (printer) printer.style.transform = "";
         setPhaseBoth("hanging");
         return 0;
       }
@@ -674,7 +668,7 @@ export default function ReceiptPrinter({
   return (
     <div
       className={cn(
-        "relative h-[31rem] w-full max-w-[23rem] select-none overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-100/80 text-zinc-900 shadow-inner dark:border-white/12 dark:bg-[#0d0d10] dark:text-zinc-100",
+        "relative h-[31rem] w-full max-w-[23rem] select-none overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface-muted)] text-[var(--foreground)]",
         className
       )}
       ref={cardRef}
@@ -690,7 +684,7 @@ export default function ReceiptPrinter({
         <div
           aria-label={`Message summary receipt ${reference}`}
           className={cn(
-            "absolute top-0 w-64 bg-[#fcfcfa] shadow-[0_1px_2px_rgb(0_0_0/0.06),0_12px_28px_-14px_rgb(0_0_0/0.32)]",
+            "absolute top-0 w-64 border-x border-[#d8d5ca] bg-[#fffef9]",
             phase === "hanging" && "cursor-grab active:cursor-grabbing",
             phase === "held" && "cursor-grabbing",
             phase === "idle" && torn && "invisible"
@@ -715,7 +709,7 @@ export default function ReceiptPrinter({
           {!torn && (
             <span
               aria-hidden="true"
-              className="absolute inset-x-1 top-1 border-t-2 border-dotted border-zinc-300"
+              className="absolute inset-x-1 top-1 border-t-2 border-dotted border-[#c9cfcc]"
             />
           )}
           <ReceiptPaper
@@ -733,17 +727,15 @@ export default function ReceiptPrinter({
 
       {/* The printer housing, in front of the paper's top edge. */}
       <div
-        className="absolute inset-x-0 top-0 h-16 border-b border-zinc-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+        className="absolute inset-x-0 top-0 h-16 border-b border-[var(--line)] bg-[var(--surface)]"
         ref={printerRef}
       >
         <div className="flex items-center justify-between px-5 pt-4 text-xs">
-          <span className="inline-flex items-center gap-2 font-semibold tracking-tight text-zinc-950 dark:text-white">
+          <span className="inline-flex items-center gap-2 font-semibold tracking-tight text-[var(--foreground)]">
             <span
               className={cn(
-                "h-2 w-2 rounded-full transition-colors",
-                phase === "printing"
-                  ? "animate-pulse bg-[#3d8bff]"
-                  : "bg-emerald-500"
+                "h-2.5 w-2.5 rounded-full transition-colors",
+                phase === "printing" ? "bg-[#ebbf47]" : "bg-[#47ab83]"
               )}
               aria-hidden="true"
             />
@@ -751,17 +743,17 @@ export default function ReceiptPrinter({
           </span>
           <span
             aria-live="polite"
-            className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
+            className="text-[11px] font-medium text-[var(--muted)]"
           >
             {status}
           </span>
         </div>
-        <div className="absolute inset-x-7 bottom-2 h-1 rounded-full bg-zinc-900 dark:bg-black" />
+        <div className="absolute inset-x-7 bottom-2 h-1 rounded-full bg-[#17181c] dark:bg-[#090a0d]" />
       </div>
 
       {phase === "hanging" && (
         <button
-          className="sr-only focus:not-sr-only focus:absolute focus:right-4 focus:bottom-4 focus:rounded-full focus:bg-zinc-950 focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-white dark:focus:bg-white dark:focus:text-zinc-950"
+          className="sr-only focus:not-sr-only focus:absolute focus:right-4 focus:bottom-4 focus:rounded-full focus:bg-[#2649c4] focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-[#17181c]"
           onClick={handleTearKey}
           ref={tearButtonRef}
           type="button"
@@ -777,7 +769,7 @@ export default function ReceiptPrinter({
         )}
       >
         <button
-          className="cursor-pointer rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white outline-none transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#3d8bff] focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-950"
+          className="cursor-pointer rounded-full bg-[#17181c] px-4 py-2 text-xs font-semibold text-[#f6f5f0] outline-none transition-opacity hover:opacity-88 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 dark:bg-[#f3f2ed] dark:text-[#14151a]"
           disabled={phase !== "idle"}
           onClick={(event) => {
             keyboardFocus.current = event.detail === 0;

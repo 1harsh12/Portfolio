@@ -91,7 +91,7 @@ export function PixelatedReveal({
     const stagger = stepDuration / total;
     const coverOrder = buildOrder(total, safeActive * 97 + 13);
     const uncoverOrder = buildOrder(total, safeActive * 193 + 41);
-    const nextColor = slides[safeActive]?.color ?? "#3d8bff";
+    const nextColor = slides[safeActive]?.color ?? "#2649c4";
 
     // Reset all pixels hidden immediately before starting cover wave.
     for (const el of pixelRefs.current) {
@@ -135,7 +135,7 @@ export function PixelatedReveal({
   return (
     <div
       className={cn(
-        "relative aspect-square w-full overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-950 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] dark:border-white/12 dark:shadow-[0_28px_72px_-24px_rgba(0,0,0,0.85)]",
+        "relative aspect-square w-full overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]",
         className
       )}
     >

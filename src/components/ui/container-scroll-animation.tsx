@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef } from "react";
-import { useScroll, useTransform, motion, MotionValue } from "framer-motion";
+import { useScroll, useTransform, useReducedMotion, motion, MotionValue } from "framer-motion";
 
 export const ContainerScroll = ({
   titleComponent,
@@ -10,6 +10,7 @@ export const ContainerScroll = ({
   children: React.ReactNode;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: containerRef,
   });
@@ -27,22 +28,23 @@ export const ContainerScroll = ({
   }, []);
 
   const scaleDimensions = () => {
-    return isMobile ? [0.7, 0.9] : [1.05, 1];
+    if (reduceMotion) return [1, 1];
+    return isMobile ? [0.96, 1] : [1.02, 1];
   };
 
-  const rotate = useTransform(scrollYProgress, [0, 1], [20, 0]);
+  const rotate = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [10, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], scaleDimensions());
-  const translate = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const translate = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [0, -28]);
 
   return (
     <div
-      className="h-[60rem] md:h-[80rem] flex items-center justify-center relative p-2 md:p-20"
+      className="relative flex h-[44rem] items-center justify-center px-3 md:h-[58rem] md:px-16"
       ref={containerRef}
     >
       <div
-        className="py-10 md:py-40 w-full relative"
+        className="relative w-full py-6 md:py-16"
         style={{
-          perspective: "1000px",
+          perspective: "1100px",
         }}
       >
         <Header translate={translate} titleComponent={titleComponent} />
@@ -66,7 +68,7 @@ export const Header = ({
       style={{
         translateY: translate,
       }}
-      className="max-w-5xl mx-auto text-center"
+      className="mx-auto max-w-5xl text-center"
     >
       {titleComponent}
     </motion.div>
@@ -88,12 +90,10 @@ export const Card = ({
       style={{
         rotateX: rotate,
         scale,
-        boxShadow:
-          "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
       }}
-      className="max-w-5xl -mt-12 mx-auto h-[30rem] md:h-[40rem] w-full border-4 border-[#6C6C6C] p-2 md:p-6 bg-[#222222] rounded-[30px] shadow-2xl"
+      className="mx-auto -mt-4 h-[32rem] w-full max-w-5xl rounded-[22px] border-2 border-[#17181c] bg-[#1a1c23] p-2 dark:border-[#363a49] md:-mt-6 md:h-[40rem] md:p-3"
     >
-      <div className=" h-full w-full  overflow-hidden rounded-2xl bg-gray-100 dark:bg-zinc-900 md:rounded-2xl md:p-4 ">
+      <div className="h-full w-full overflow-hidden rounded-[14px] border border-[#313542] bg-[#14151a]">
         {children}
       </div>
     </motion.div>

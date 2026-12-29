@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useIsDark } from "@/hooks/use-is-dark";
+import { openRei } from "@/lib/rei";
 
 const OPEN_SEARCH_EVENT = "portfolio-open-search";
 const TOGGLE_THEME_EVENT = "portfolio-toggle-theme";
@@ -209,6 +210,7 @@ type CommandAction =
   | { kind: "section"; sectionId: string }
   | { kind: "project"; index: number }
   | { kind: "route"; href: string }
+  | { kind: "rei"; question?: string }
   | { kind: "theme" }
   | { kind: "print" }
   | { kind: "top" };
@@ -227,45 +229,50 @@ interface CommandEntry {
 const PROJECT_ENTRIES = [
   {
     index: 0,
-    title: "Kinetix UI",
-    meta: "UI Kit · 2026",
-    description: "Spring-driven React primitives built for smooth, tactile web interfaces.",
+    title: "KaSunwai",
+    meta: "Civic AI, Go & FastAPI",
+    description:
+      "Dual-service Go & FastAPI civic issue reporting backend with Gemini AI, Flutter, OCR, and WebSockets.",
   },
   {
     index: 1,
-    title: "Fieldnotes",
-    meta: "Canvas · 2025",
-    description: "Spatial research and connected graph app for organizing ideas visually.",
+    title: "CivicResolve",
+    meta: "Offline-First Disaster Response",
+    description:
+      "Offline-to-SMS disaster intelligence platform with geo-alerts and Random Forest severity triaging.",
   },
   {
     index: 2,
-    title: "Sonora",
-    meta: "Audio · 2025",
-    description: "Browser-native modular synth powered by Web Audio API and crisp controls.",
+    title: "AgentREI",
+    meta: "Multi-Agent LangGraph",
+    description:
+      "Stateful LangGraph assistant with PostgreSQL checkpointers, Pydantic tools, HITL, LangSmith, and Docker.",
   },
   {
     index: 3,
-    title: "Monolith",
-    meta: "Tooling · 2024",
-    description: "Design token compiler and CLI for keeping styles consistent across apps.",
+    title: "Kondo",
+    meta: "Agent Harness & Evaluation",
+    description:
+      "Self-correcting Writer, Reviewer, and Reviser agent loops with guardrails and regression eval suites.",
   },
   {
     index: 4,
-    title: "Show all",
-    meta: "Archive",
-    description: "Explore the complete collection of shipped web apps, UI kits, and experiments.",
+    title: "REkall",
+    meta: "Local RAG & Semantic Search",
+    description:
+      "Privacy-first local semantic document finder with chunking, vector embeddings, and SQLite storage.",
   },
 ] as const;
 
 const REI_QUESTIONS = [
-  "What projects are featured here?",
-  "What is the tech stack?",
-  "Where can I see the resume?",
-  "Who is REI?",
-  "Tell me about Kinetix UI",
-  "How does Fieldnotes work?",
-  "What does Sonora do?",
-  "How can I get in touch?",
+  "What projects has Harsh built?",
+  "What is his tech stack?",
+  "How does KaSunwai work?",
+  "Tell me about CivicResolve",
+  "Tell me about AgentREI",
+  "What is Kondo?",
+  "Tell me about REkall",
+  "Where can I see his resume?",
 ] as const;
 
 const GROUP_ORDER: CommandGroupName[] = ["Navigation", "Projects", "Ask REI", "Actions"];
@@ -279,13 +286,13 @@ export function SearchTrigger({ className }: { className?: string }) {
       onClick={openCommandPalette}
       aria-label="Open search"
       className={cn(
-        "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-3 text-xs text-zinc-600 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.16)] backdrop-blur-md transition-[color,background-color,border-color] duration-200 hover:border-zinc-300 hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:border-white/15 dark:bg-zinc-900/90 dark:text-zinc-400 dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] dark:hover:border-white/25 dark:hover:bg-zinc-900 dark:hover:text-white",
+        "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-xs text-[var(--muted)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
         className
       )}
     >
       <SearchIcon className="h-3.5 w-3.5 shrink-0" />
       <span className="hidden font-normal sm:inline">Search</span>
-      <kbd className="hidden rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none text-zinc-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 sm:inline-flex">
+      <kbd className="hidden whitespace-nowrap rounded border border-[var(--line)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-[var(--muted)] sm:inline-flex">
         {shortcut}
       </kbd>
     </button>
@@ -303,6 +310,7 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -344,6 +352,23 @@ export function CommandPalette() {
       if (e.key === "Escape" && open) {
         e.preventDefault();
         closePalette(true);
+        return;
+      }
+
+      if (e.key === "Tab" && open && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'input, button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -423,8 +448,8 @@ export function CommandPalette() {
         id: "nav-home",
         group: "Navigation",
         label: "Home",
-        description: "Parallax intro and scroll preview",
-        keywords: "home top hero intro parallax landing portfolio start",
+        description: "Parallax intro and fastfetch terminal summary",
+        keywords: "home top hero intro parallax fastfetch terminal harsh kumar chaurasia hk84a start",
         icon: HomeIcon,
         action: { kind: "section", sectionId: "home" },
       },
@@ -432,8 +457,9 @@ export function CommandPalette() {
         id: "nav-stack",
         group: "Navigation",
         label: "Tech Stack",
-        description: "Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Three.js, Node.js, GitHub",
-        keywords: "stack skills tools technologies nextjs react typescript tailwind css framer motion threejs nodejs github",
+        description: "Python, Go, FastAPI, LangGraph, LLMs, PostgreSQL, FAISS, Docker, AWS",
+        keywords:
+          "stack skills tools languages python go dart javascript sql html css langgraph langchain pydantic rag langsmith gemini openai groq random forest ocr fastapi nodejs uvicorn rest websockets fcm asyncio postgresql supabase sqlalchemy sqlite firestore faiss chromadb docker github actions aws ec2 ecr git system design caching queues",
         icon: StackIcon,
         action: { kind: "section", sectionId: "stack" },
       },
@@ -441,8 +467,8 @@ export function CommandPalette() {
         id: "nav-work",
         group: "Navigation",
         label: "Projects",
-        description: "Parallax strip project showcase",
-        keywords: "projects selected work strip slider parallax portfolio showcase",
+        description: "KaSunwai, CivicResolve, AgentREI, Kondo, and REkall",
+        keywords: "projects selected work kasunwai civicresolve agentrei kondo rekall strip slider parallax",
         icon: BriefcaseIcon,
         action: { kind: "section", sectionId: "work" },
       },
@@ -450,8 +476,8 @@ export function CommandPalette() {
         id: "nav-articles",
         group: "Navigation",
         label: "Articles",
-        description: "Notes & writing with pixelated scroll reveals",
-        keywords: "articles writing notes blog essays reading pixelated",
+        description: "Notes on Go/Python backends, offline-first ML, LangGraph & agent evals",
+        keywords: "articles writing notes blog essays go python disaster intelligence langgraph harness evals",
         icon: FileTextIcon,
         action: { kind: "section", sectionId: "articles" },
       },
@@ -468,11 +494,10 @@ export function CommandPalette() {
         id: "nav-rei",
         group: "Navigation",
         label: "Ask REI",
-        description: "Open the portfolio AI assistant",
+        description: "Open the standalone REI portfolio assistant",
         keywords: "ask rei ai assistant chat bot questions",
-        shortcut: "/rei",
         icon: SparklesIcon,
-        action: { kind: "route", href: "/rei" },
+        action: { kind: "rei" },
       },
       {
         id: "nav-resume",
@@ -490,7 +515,7 @@ export function CommandPalette() {
       id: `project-${project.index}`,
       group: "Projects",
       label: project.title,
-      description: `${project.meta} — ${project.description}`,
+      description: project.description,
       keywords: `project work ${project.title} ${project.meta} ${project.description}`,
       icon: ArrowUpRightIcon,
       action: { kind: "project", index: project.index },
@@ -502,7 +527,7 @@ export function CommandPalette() {
       label: question,
       keywords: `ask rei question prompt chat ${question}`,
       icon: SparklesIcon,
-      action: { kind: "route", href: `/rei?q=${encodeURIComponent(question)}` },
+      action: { kind: "rei", question },
     }));
 
     const actionItems: CommandEntry[] = [
@@ -554,12 +579,11 @@ export function CommandPalette() {
         {
           id: "rei-custom-query",
           group: "Ask REI",
-          label: `Ask REI: "${trimmedQuery}"`,
+          label: `Ask REI: “${trimmedQuery}”`,
           description: "Open this question in the REI assistant",
           keywords: trimmedQuery,
-          shortcut: "/rei",
           icon: SparklesIcon,
-          action: { kind: "route", href: `/rei?q=${encodeURIComponent(trimmedQuery)}` },
+          action: { kind: "rei", question: trimmedQuery },
         },
       ];
     }
@@ -603,6 +627,9 @@ export function CommandPalette() {
         break;
       case "route":
         router.push(entry.action.href);
+        break;
+      case "rei":
+        openRei(entry.action.question);
         break;
       case "theme":
         toggleTheme();
@@ -656,26 +683,27 @@ export function CommandPalette() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
+            transition={{ duration: 0.14, ease: "easeOut" }}
             onClick={() => closePalette(true)}
             aria-hidden="true"
-            className="fixed inset-0 bg-zinc-950/35 backdrop-blur-sm dark:bg-black/65"
+            className="fixed inset-0 bg-[#17181c]/50 dark:bg-[#090a0d]/75"
           />
 
           {/* Dialog */}
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Universal search"
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            initial={{ opacity: 0, scale: 0.98, y: -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -6 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 text-zinc-950 shadow-[0_28px_70px_-18px_rgba(0,0,0,0.28)] backdrop-blur-xl dark:border-white/12 dark:bg-zinc-950/95 dark:text-zinc-100 dark:shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)]"
+            exit={{ opacity: 0, scale: 0.98, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] text-[var(--foreground)]"
           >
             {/* Input Row */}
-            <div className="flex items-center border-b border-zinc-200 px-4 dark:border-white/10">
-              <SearchIcon className="mr-3 h-4 w-4 shrink-0 text-zinc-400 dark:text-zinc-500" />
+            <div className="flex items-center border-b border-[var(--line)] px-4">
+              <SearchIcon className="mr-3 h-4 w-4 shrink-0 text-[var(--muted)]" />
               <input
                 ref={inputRef}
                 type="text"
@@ -690,15 +718,15 @@ export function CommandPalette() {
                   setActiveIndex(0);
                 }}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Search pages, projects, or ask REI..."
+                placeholder="Search pages, projects, or ask REI…"
                 autoComplete="off"
                 spellCheck={false}
-                className="h-12 w-full bg-transparent text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none dark:text-white dark:placeholder:text-zinc-500"
+                className="h-12 w-full bg-transparent text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]/75 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => closePalette(true)}
-                className="ml-2 shrink-0 cursor-pointer rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-sans text-[10px] font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 dark:hover:text-white"
+                className="ml-2 shrink-0 cursor-pointer rounded border border-[var(--line)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
               >
                 Esc
               </button>
@@ -716,10 +744,10 @@ export function CommandPalette() {
                   {groupIdx > 0 && (
                     <div
                       aria-hidden="true"
-                      className="mx-2 my-1.5 h-px bg-zinc-200/80 dark:bg-white/10"
+                      className="mx-2 my-1.5 h-px bg-[var(--line)]"
                     />
                   )}
-                  <div className="px-2.5 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+                  <div className="px-2.5 pb-1.5 pt-2 text-[11px] font-medium text-[var(--muted)]">
                     {group.name}
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -747,16 +775,16 @@ export function CommandPalette() {
                           className={cn(
                             "flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm transition-colors",
                             selected
-                              ? "bg-zinc-900/[0.06] text-zinc-950 dark:bg-white/10 dark:text-white"
-                              : "text-zinc-700 hover:bg-zinc-900/[0.04] dark:text-zinc-300 dark:hover:bg-white/5"
+                              ? "bg-[var(--surface-muted)] text-[var(--foreground)]"
+                              : "text-[var(--foreground)]/80 hover:bg-[var(--surface-muted)]/60"
                           )}
                         >
                           <span
                             className={cn(
                               "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors",
                               selected
-                                ? "border-[#3d8bff]/30 bg-[#3d8bff]/10 text-[#3d8bff]"
-                                : "border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-400"
+                                ? "border-[#2649c4] bg-[#2649c4] text-white dark:border-[#6d8df5] dark:bg-[#6d8df5] dark:text-[#14151a]"
+                                : "border-[var(--line)] bg-[var(--background)] text-[var(--muted)]"
                             )}
                           >
                             <Icon className="h-3.5 w-3.5" />
@@ -767,21 +795,21 @@ export function CommandPalette() {
                               {entry.label}
                             </span>
                             {entry.description && (
-                              <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                              <span className="block truncate text-xs text-[var(--muted)]">
                                 {entry.description}
                               </span>
                             )}
                           </span>
 
                           {entry.shortcut ? (
-                            <kbd className="ml-auto inline-flex h-5 shrink-0 items-center rounded border border-zinc-200 bg-zinc-50 px-1.5 font-sans text-[10px] font-medium text-zinc-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400">
+                            <kbd className="ml-auto inline-flex h-5 shrink-0 items-center rounded border border-[var(--line)] bg-[var(--background)] px-1.5 font-mono text-[10px] font-medium text-[var(--muted)]">
                               {entry.shortcut}
                             </kbd>
                           ) : (
                             selected && (
                               <span
                                 aria-hidden="true"
-                                className="ml-auto shrink-0 text-[11px] text-zinc-400 dark:text-zinc-500"
+                                className="ml-auto shrink-0 text-[11px] text-[var(--muted)]"
                               >
                                 ↵
                               </span>
@@ -796,23 +824,23 @@ export function CommandPalette() {
             </div>
 
             {/* Footer Hints */}
-            <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50/70 px-4 py-2 text-[11px] text-zinc-500 dark:border-white/10 dark:bg-white/[0.02] dark:text-zinc-400">
+            <div className="flex items-center justify-between border-t border-[var(--line)] bg-[var(--surface-muted)] px-4 py-2 text-[11px] text-[var(--muted)]">
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1">
-                  <kbd className="rounded border border-zinc-200 bg-white px-1 py-0.5 font-sans text-[10px] leading-none dark:border-white/10 dark:bg-zinc-900">
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--surface)] px-1 py-0.5 font-mono text-[10px] leading-none">
                     ↑↓
                   </kbd>
                   Navigate
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <kbd className="rounded border border-zinc-200 bg-white px-1 py-0.5 font-sans text-[10px] leading-none dark:border-white/10 dark:bg-zinc-900">
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--surface)] px-1 py-0.5 font-mono text-[10px] leading-none">
                     ↵
                   </kbd>
                   Select
                 </span>
               </div>
               <span className="inline-flex items-center gap-1">
-                <kbd className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-sans text-[10px] leading-none dark:border-white/10 dark:bg-zinc-900">
+                <kbd className="rounded border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] leading-none">
                   {shortcut}
                 </kbd>
                 Toggle

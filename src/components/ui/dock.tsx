@@ -24,18 +24,6 @@ interface DockIconButtonProps extends DockItem {
   className?: string;
 }
 
-const floatingAnimation = {
-  initial: { y: 0 },
-  animate: {
-    y: [-2, 2, -2],
-    transition: {
-      duration: 4,
-      repeat: Infinity,
-      ease: "easeInOut" as const,
-    },
-  },
-};
-
 const DockIconButton = React.forwardRef<HTMLButtonElement, DockIconButtonProps>(
   ({ icon: Icon, label, active = false, onClick, className }, ref) => {
     return (
@@ -44,29 +32,29 @@ const DockIconButton = React.forwardRef<HTMLButtonElement, DockIconButtonProps>(
         type="button"
         aria-label={label}
         aria-current={active ? "true" : undefined}
-        whileHover={{ scale: 1.08, x: 2 }}
-        whileTap={{ scale: 0.94 }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
         onClick={onClick}
         className={cn(
-          "group relative rounded-xl p-2.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/50 dark:focus-visible:ring-white/30 sm:p-3",
+          "group relative cursor-pointer rounded-xl p-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:p-3",
           active
-            ? "text-white dark:text-zinc-950"
-            : "text-zinc-500 hover:bg-zinc-900/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white",
+            ? "text-white dark:text-[#14151a]"
+            : "text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]",
           className
         )}
       >
         {active && (
           <motion.span
             layoutId="dock-active-pill"
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             aria-hidden="true"
-            className="absolute inset-0 -z-10 rounded-xl bg-zinc-900 shadow-sm dark:bg-white"
+            className="absolute inset-0 -z-10 rounded-xl bg-[#2649c4] dark:bg-[#6d8df5]"
           />
         )}
-        <Icon className="relative z-10 h-5 w-5" />
+        <Icon className="relative z-10 h-[18px] w-[18px] sm:h-5 sm:w-5" />
         <span
           className={cn(
-            "pointer-events-none absolute left-full top-1/2 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-900 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
+            "pointer-events-none absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 whitespace-nowrap rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--foreground)] opacity-0 transition-[opacity,transform] duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 sm:bottom-auto sm:left-full sm:top-1/2 sm:mb-0 sm:ml-3 sm:translate-x-1 sm:-translate-y-1/2 sm:group-hover:translate-x-0 sm:group-focus-visible:translate-x-0"
           )}
         >
           {label}
@@ -80,13 +68,10 @@ DockIconButton.displayName = "DockIconButton";
 const Dock = React.forwardRef<HTMLDivElement, DockProps>(
   ({ items, className }, ref) => {
     return (
-      <motion.div
+      <div
         ref={ref}
-        initial="initial"
-        animate="animate"
-        variants={floatingAnimation}
         className={cn(
-          "isolate flex flex-col items-center gap-1 rounded-2xl border border-zinc-200 bg-white/85 p-1.5 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.2)] backdrop-blur-lg transition-[color,background-color,border-color,box-shadow] duration-300 dark:border-white/10 dark:bg-zinc-950/85 dark:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.85)] sm:p-2",
+          "isolate flex flex-row items-center gap-0.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1.5 transition-colors duration-200 sm:flex-col sm:gap-1 sm:p-2",
           className
         )}
       >
@@ -95,13 +80,13 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
             {item.dividerBefore && (
               <span
                 aria-hidden="true"
-                className="my-1 h-px w-6 bg-zinc-200 dark:bg-white/10"
+                className="mx-1 h-5 w-px bg-[var(--line)] sm:mx-0 sm:my-1 sm:h-px sm:w-6"
               />
             )}
             <DockIconButton {...item} />
           </React.Fragment>
         ))}
-      </motion.div>
+      </div>
     );
   }
 );

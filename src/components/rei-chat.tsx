@@ -13,52 +13,56 @@ interface Message {
 }
 
 const STARTER_PROMPTS = [
-  "What projects are featured here?",
-  "What is the tech stack?",
-  "Where can I see the resume?",
-  "Who is REI?",
+  "What projects has Harsh built?",
+  "What is his tech stack?",
+  "Tell me about AgentREI",
+  "How does KaSunwai work?",
 ];
 
 function getReiReply(question: string): string {
   const q = question.toLowerCase();
 
-  if (q.includes("kinetix")) {
-    return "Kinetix UI is a spring-driven React UI kit built for smooth, tactile web interfaces. Scroll through the Projects carousel on the home page to check its Demo and Show code links.";
+  if (q.includes("kasunwai")) {
+    return "KaSunwai is an AI-powered civic issue reporting system. Harsh architected a dual-service backend splitting high-concurrency API routing into Go while isolating Python/FastAPI for ML severity estimation and Gemini AI inference. It pairs a multilingual offline-capable Flutter app (on-device OCR + geo-tagging) with Supabase WebSockets and Firebase Cloud Messaging.";
   }
 
-  if (q.includes("fieldnotes")) {
-    return "Fieldnotes is a spatial research and connected graph app designed for organizing ideas visually. Head to the Projects carousel on the home page for its summary and links.";
+  if (q.includes("civicresolve") || q.includes("disaster")) {
+    return "CivicResolve is an offline-first civic intelligence and disaster response platform with automatic offline-to-SMS fallback and geo-based disaster mode. Instead of heavy vision LLMs, it uses a lightweight Random Forest severity classifier on image and text inputs for fast, predictable triaging during traffic surges.";
   }
 
-  if (q.includes("sonora")) {
-    return "Sonora is a browser-native modular synth powered by the Web Audio API with clean, tactile controls.";
+  if (q.includes("agentrei") || (q.includes("multi-agent") && !q.includes("who"))) {
+    return "AgentREI is a stateful multi-agent assistant engineered with LangGraph StateGraphs and persistent memory checkpointers backed by PostgreSQL and SQLAlchemy. It uses Pydantic-validated tool calling, human-in-the-loop (HITL) approval checkpoints, LangSmith execution tracing, a Dockerized FastAPI service, and GitHub Actions CI/CD.";
   }
 
-  if (q.includes("monolith")) {
-    return "Monolith is a design token compiler and CLI for keeping styles consistent across apps.";
+  if (q.includes("kondo") || q.includes("harness") || q.includes("eval")) {
+    return "Kondo is a production agentic evaluation and reliability harness implementing self-correcting Writer, Reviewer, and Reviser loops to reduce hallucinations. It combines deterministic vs. LLM-based routing layers with automated guardrails and regression evaluation suites.";
+  }
+
+  if (q.includes("rekall") || q.includes("semantic") || q.includes("document")) {
+    return "REkall is a privacy-first local semantic document finder and organizer. It indexes local files with automated document chunking, vector embedding generation, and SQLite metadata storage for fast, offline-capable semantic similarity search.";
   }
 
   if (q.includes("project") || q.includes("work") || q.includes("built")) {
-    return "This portfolio highlights 4 featured projects in the Projects section:\n\n• Kinetix UI — Spring-driven React primitives built for smooth, tactile web interfaces.\n• Fieldnotes — Spatial research and connected graph app for organizing ideas visually.\n• Sonora — Browser-native modular synth powered by Web Audio API.\n• Monolith — Design token compiler and CLI for consistent styles across apps.\n\nScroll through the Projects section on the home page for Demo and Show code links.";
+    return "Harsh has 5 featured projects:\n\n• KaSunwai — Dual-service Go + FastAPI civic issue reporting system with Gemini AI & Flutter.\n• CivicResolve — Offline-first disaster response platform with SMS fallback & Random Forest triage.\n• AgentREI — Stateful LangGraph multi-agent assistant with PostgreSQL, HITL & LangSmith.\n• Kondo — Agentic evaluation harness with Writer/Reviewer/Reviser loops & guardrails.\n• REkall — Privacy-first local semantic document finder backed by embeddings & SQLite.\n\nScroll through the Projects section on the home page for full details.";
   }
 
-  if (q.includes("stack") || q.includes("tech") || q.includes("tool") || q.includes("skill") || q.includes("framework")) {
-    return "The portfolio is built with Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Three.js, Node.js, and GitHub.";
+  if (q.includes("stack") || q.includes("tech") || q.includes("tool") || q.includes("skill") || q.includes("framework") || q.includes("language")) {
+    return "Harsh's technical stack spans 6 categories:\n\n• Languages: Python, Go, Dart, JavaScript, SQL, HTML/CSS\n• Agentic AI: LangGraph, LangChain, Pydantic, RAG, LangSmith\n• LLMs & ML: Google Gemini API, OpenAI API, Groq, Random Forest, OCR\n• Backend & APIs: FastAPI, Node.js, Uvicorn, REST APIs, WebSockets, FCM, Asyncio\n• Databases & Vectors: PostgreSQL (Supabase), SQLAlchemy, SQLite, Firestore, FAISS, ChromaDB\n• Cloud & Systems: Docker, GitHub Actions (CI/CD), AWS (EC2, ECR), Git, System Design, Caching, Queues";
   }
 
   if (q.includes("resume") || q.includes("cv") || q.includes("experience") || q.includes("hire")) {
-    return "You can open the printable Resume page directly from the Resume button in the navigation dock or via /resume.";
+    return "You can open Harsh's printable Resume page directly from the Resume button in the navigation dock or via /resume.";
   }
 
-  if (q.includes("contact") || q.includes("email") || q.includes("reach") || q.includes("github") || q.includes("touch")) {
-    return "Contact details haven't been connected yet. Add your email, WhatsApp, phone, or LinkedIn in src/components/contact-section.tsx to activate the contact links.";
+  if (q.includes("contact") || q.includes("email") || q.includes("reach") || q.includes("github") || q.includes("touch") || q.includes("linkedin")) {
+    return "Contact details haven't been added yet — update CONTACT_CONFIG in src/components/contact-section.tsx to activate email, WhatsApp, phone, and LinkedIn links.";
   }
 
-  if (q.includes("who") || q.includes("about") || q.includes("rei")) {
-    return "I'm REI, the assistant for this portfolio. Ask me about the projects, tech stack, or resume — and when you're ready, connect an AI API route to enable live conversations.";
+  if (q.includes("who") || q.includes("about") || q.includes("harsh") || q.includes("rei")) {
+    return "I'm REI, the assistant for Harsh Kumar Chaurasia's portfolio. Harsh is a Backend and Agentic AI Engineer specializing in Python, FastAPI, Go, and multi-agent LLM systems. Ask me about KaSunwai, CivicResolve, AgentREI, Kondo, REkall, his tech stack, or his resume.";
   }
 
-  return "I can help you explore this portfolio — try asking about the projects, tech stack, or resume.";
+  return "I can help you explore Harsh Kumar Chaurasia's Backend & Agentic AI portfolio — try asking about KaSunwai, CivicResolve, AgentREI, Kondo, REkall, his tech stack, or his resume.";
 }
 
 export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
@@ -141,13 +145,13 @@ export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#fafafa] text-zinc-950 dark:bg-[#09090b] dark:text-zinc-100">
-      {/* Minimal Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-zinc-200 bg-[#fafafa]/85 px-4 py-3.5 backdrop-blur-md dark:border-white/10 dark:bg-[#09090b]/85 sm:px-6">
+    <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--foreground)]">
+      {/* Flat Header */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--line)] bg-[var(--background)] px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)]"
           >
             <svg
               className="h-3.5 w-3.5"
@@ -165,22 +169,37 @@ export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
           </Link>
 
           <div className="flex items-center gap-2.5">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3d8bff] opacity-60" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#3d8bff]" />
-            </span>
+            <span
+              className={`h-2.5 w-2.5 rounded-full transition-colors ${thinking ? "bg-[#ffbe1a]" : "bg-[#16bd83]"
+                }`}
+              aria-hidden="true"
+            />
             <div className="leading-tight">
-              <h1 className="text-sm font-semibold tracking-tight">REI</h1>
-              <p className="text-[11px] text-zinc-500">Portfolio Assistant</p>
+              <h1 translate="no" className="text-sm font-semibold tracking-tight">REI</h1>
+              <p className="text-[11px] text-[var(--muted)]">Portfolio assistant</p>
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5">
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                clearTimeout(timerRef.current);
+                setMessages([]);
+                setThinking(false);
+                setInput("");
+              }}
+              className="cursor-pointer rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              Clear
+            </button>
+          )}
           <SearchTrigger />
           <Link
             href="/resume"
-            className="hidden rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white sm:inline-flex"
+            className="hidden rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)] sm:inline-flex"
           >
             Resume
           </Link>
@@ -192,13 +211,13 @@ export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8 sm:px-6">
         {messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900">
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2259e6] text-white dark:bg-[#5585ff] dark:text-[#121318]">
               <svg
-                className="h-5 w-5 text-[#3d8bff]"
+                className="h-5 w-5"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -206,24 +225,32 @@ export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
                 <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
               </svg>
             </div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
               Ask REI
             </h2>
-            <p className="mt-2 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
-              Ask about the featured projects, tech stack, or resume.
+            <p className="mt-2 max-w-md text-sm text-[var(--muted)]">
+              Ask about Harsh Kumar Chaurasia&apos;s Backend &amp; Agentic AI projects, technical skills, or resume.
             </p>
 
             <div className="mt-8 grid w-full max-w-xl grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {STARTER_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => sendMessage(prompt)}
-                  className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left text-xs font-medium text-zinc-700 transition-[background-color,border-color,transform] hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98] dark:border-white/10 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-white/20 dark:hover:bg-zinc-900"
-                >
-                  {prompt}
-                </button>
-              ))}
+              {STARTER_PROMPTS.map((prompt, idx) => {
+                const dotColors = ["#2259e6", "#ff6847", "#ffbe1a", "#16bd83"];
+                return (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => sendMessage(prompt)}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)]"
+                  >
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: dotColors[idx % dotColors.length] }}
+                      aria-hidden="true"
+                    />
+                    <span>{prompt}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         ) : (
@@ -232,16 +259,16 @@ export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
               {messages.map((message) => (
                 <motion.div
                   key={message.id}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
                     className={
                       message.role === "user"
-                        ? "max-w-[82%] rounded-2xl bg-zinc-950 px-4 py-2.5 text-sm leading-relaxed text-white dark:bg-white dark:text-zinc-950"
-                        : "max-w-[85%] whitespace-pre-line rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm leading-relaxed text-zinc-800 dark:border-white/10 dark:bg-zinc-900/90 dark:text-zinc-200"
+                        ? "max-w-[82%] rounded-2xl bg-[#2259e6] px-4 py-2.5 text-sm leading-relaxed text-white dark:bg-[#5585ff] dark:text-[#121318]"
+                        : "max-w-[85%] whitespace-pre-line rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm leading-relaxed text-[var(--foreground)]"
                     }
                   >
                     {message.content}
@@ -251,11 +278,9 @@ export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
             </AnimatePresence>
 
             {thinking && (
-              <div className="flex justify-start">
-                <div className="inline-flex items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-zinc-900/90">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.2s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.1s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400" />
+              <div className="flex justify-start" role="status" aria-live="polite" aria-label="REI is responding…">
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-xs text-[var(--muted)]">
+                  <span>Thinking…</span>
                 </div>
               </div>
             )}
@@ -265,28 +290,30 @@ export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
       </main>
 
       {/* Bottom Composer */}
-      <footer className="sticky bottom-0 z-20 border-t border-zinc-200 bg-[#fafafa]/90 px-4 py-4 backdrop-blur-md dark:border-white/10 dark:bg-[#09090b]/90 sm:px-6">
+      <footer className="sticky bottom-0 z-20 border-t border-[var(--line)] bg-[var(--background)] px-4 py-4 sm:px-6">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               sendMessage(input);
             }}
-            className="flex items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-1.5 pl-4 shadow-sm focus-within:border-zinc-400 dark:border-white/10 dark:bg-zinc-900/90 dark:focus-within:border-white/25"
+            className="flex items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1.5 pl-4 focus-within:border-[var(--accent)]"
           >
             <input
               type="text"
+              name="message"
+              autoComplete="off"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask REI anything about this portfolio..."
+              placeholder="Ask REI anything about this portfolio…"
               aria-label="Message REI"
-              className="flex-1 bg-transparent py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none dark:text-white dark:placeholder:text-zinc-500"
+              className="flex-1 bg-transparent py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]/75 focus:outline-none"
             />
             <button
               type="submit"
               disabled={!input.trim() || thinking}
               aria-label="Send message"
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-zinc-950 text-white transition-[opacity,transform] hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 dark:bg-white dark:text-zinc-950"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#2259e6] text-white transition-opacity hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 dark:bg-[#5585ff] dark:text-[#121318]"
             >
               <svg
                 className="h-4 w-4"
@@ -303,8 +330,8 @@ export function ReiChat({ initialQuestion }: { initialQuestion?: string }) {
               </svg>
             </button>
           </form>
-          <p className="text-center text-[11px] text-zinc-500">
-            Demo assistant using portfolio info · Connect an AI API route for live model responses.
+          <p className="text-center text-[11px] text-[var(--muted)]">
+            Local demo assistant using portfolio info. Connect an AI API route for live model responses.
           </p>
         </div>
       </footer>

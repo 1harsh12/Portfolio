@@ -10,8 +10,15 @@ export interface StripSlide {
   title: string;
   chapter?: string;
   description?: string;
+  tags?: string[];
   accent?: string;
-  /** Full-bleed background visual (Image or rich gradient cover). */
+  /** Solid flat surface tone for poster slides. */
+  surface?: string;
+  /** Foreground ink matching contrast of the slide surface. */
+  ink?: string;
+  /** True when the slide surface is light/bright and needs dark ink chrome. */
+  lightInk?: boolean;
+  /** Full-bleed background visual (Image or flat geometric poster). */
   media: React.ReactNode;
   /** Action buttons rendered cleanly over the slide. */
   actions?: React.ReactNode;
@@ -36,10 +43,10 @@ export default function ParallaxStripSlider({
   activeIndex,
   onStep,
   eyebrow,
-  stripCount = 12,
-  revealDuration = 0.5,
-  stripStagger = 0.028,
-  zoomFrom = 1.18,
+  stripCount = 10,
+  revealDuration = 0.38,
+  stripStagger = 0.018,
+  zoomFrom = 1.04,
   className,
 }: ParallaxStripSliderProps) {
   const total = slides.length;
@@ -72,7 +79,12 @@ export default function ParallaxStripSlider({
   const baseSlide = slides[safeSettled];
   const incomingSlide = slides[safeActive];
   const activeSlide = incomingSlide;
-  const accent = activeSlide.accent ?? "#ffffff";
+  const useLightInk = activeSlide.lightInk ?? true;
+  const fg = activeSlide.ink ?? (useLightInk ? "#ffffff" : "#17181c");
+  const mutedFg = useLightInk ? "rgba(255,255,255,0.82)" : "rgba(20,20,23,0.78)";
+  const ruleFg = useLightInk ? "rgba(255,255,255,0.28)" : "rgba(20,20,23,0.2)";
+  const chipBg = useLightInk ? "rgba(255,255,255,0.16)" : "rgba(20,20,23,0.09)";
+  const chipBorder = useLightInk ? "rgba(255,255,255,0.34)" : "rgba(20,20,23,0.22)";
   const stripWidth = 100 / stripCount;
   const isPrev = direction === "prev";
 
@@ -88,15 +100,29 @@ export default function ParallaxStripSlider({
 
   return (
     <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={eyebrow ?? "Projects"}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          handleNext();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          handlePrev();
+        }
+      }}
       className={cn(
-        "relative h-screen w-full overflow-hidden bg-zinc-950 text-white",
+        "relative h-screen w-full overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current",
         className
       )}
+      style={{ backgroundColor: baseSlide.surface ?? "#2649c4", color: fg }}
     >
       {/* Settled base slide */}
       <div className="absolute inset-0">{baseSlide.media}</div>
 
-      {/* Incoming 12-strip parallax slice overlay */}
+      {/* Incoming flat strip slice overlay */}
       {isTransitioning && !reduceMotion && (
         <div
           key={`strips-${safeActive}-${direction}`}
@@ -138,8 +164,8 @@ export default function ParallaxStripSlider({
                     initial={{ scale: zoomFrom }}
                     animate={{ scale: 1 }}
                     transition={{
-                      duration: revealDuration + 0.35,
-                      delay: delayIndex * (stripStagger * 0.6),
+                      duration: revealDuration + 0.16,
+                      delay: delayIndex * (stripStagger * 0.5),
                       ease: EASE_OUT,
                     }}
                     className="relative h-full w-full will-change-transform"
@@ -152,12 +178,6 @@ export default function ParallaxStripSlider({
           })}
         </div>
       )}
-
-      {/* Atmospheric contrast scrims so overlaid copy and buttons stay crisp */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 bg-[linear-gradient(to_bottom,rgba(9,9,11,0.58)_0%,rgba(9,9,11,0.12)_35%,rgba(9,9,11,0.28)_62%,rgba(9,9,11,0.88)_100%)]"
-      />
 
       {/* Clickable halves (left = prev, right = next) */}
       {onStep && total > 1 && (
@@ -174,17 +194,17 @@ export default function ParallaxStripSlider({
       )}
 
       {/* Top progress bar & section header */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 px-6 pt-10 sm:pl-24 sm:pr-12 lg:pl-28 lg:pr-16">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 px-6 pt-6 sm:pl-24 sm:pr-12 sm:pt-10 lg:pl-28 lg:pr-16">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
-          <div className="flex items-center justify-between gap-4 pr-36 sm:pr-44">
+          <div className="flex items-center justify-between gap-4 pr-32 sm:pr-44">
             <div className="flex items-center gap-3">
               {eyebrow && (
-                <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/70">
+                <span className="text-xs font-semibold tracking-wide" style={{ color: fg }}>
                   {eyebrow}
                 </span>
               )}
               {eyebrow && activeSlide.chapter && (
-                <span className="h-3 w-px bg-white/25" aria-hidden="true" />
+                <span className="h-3.5 w-px" style={{ backgroundColor: ruleFg }} aria-hidden="true" />
               )}
               {activeSlide.chapter && (
                 <AnimatePresence mode="wait">
@@ -193,9 +213,9 @@ export default function ParallaxStripSlider({
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.25, ease: EASE_OUT }}
-                    className="font-mono text-[11px] uppercase tracking-[0.18em]"
-                    style={{ color: accent }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    className="font-mono text-xs font-medium tracking-wide"
+                    style={{ color: mutedFg }}
                   >
                     {activeSlide.chapter}
                   </motion.span>
@@ -204,74 +224,70 @@ export default function ParallaxStripSlider({
             </div>
           </div>
 
-          {/* Progress Track */}
-          <div className="h-px w-full overflow-hidden bg-white/20">
+          {/* Flat Progress Track */}
+          <div className="h-[2px] w-full overflow-hidden" style={{ backgroundColor: ruleFg }}>
             <motion.div
               animate={{ scaleX: (safeActive + 1) / total }}
-              transition={{ duration: 0.65, ease: [0.65, 0, 0.35, 1] }}
+              transition={{ duration: 0.4, ease: EASE_OUT }}
               className="h-full w-full origin-left"
-              style={{ backgroundColor: accent }}
+              style={{ backgroundColor: fg }}
             />
           </div>
         </div>
       </div>
 
       {/* Bottom Overlay: Title + Summary + Buttons + Counter/Nav */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-6 pb-10 sm:pl-24 sm:pr-12 sm:pb-12 lg:pl-28 lg:pr-16">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-6 pb-24 sm:pb-12 sm:pl-24 sm:pr-12 lg:pl-28 lg:pr-16">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
-          {/* Left: Kinetic Title, Brief Summary, Action Buttons */}
+          {/* Left: Calm Title, Brief Summary, Action Buttons */}
           <div className="max-w-2xl" aria-live="polite">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`copy-${activeSlide.id}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, y: -8 }}
+                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
                 transition={{ duration: 0.26, ease: EASE_OUT }}
                 className="flex flex-col items-start gap-4"
               >
-                <h3 className="flex flex-wrap text-[clamp(2.75rem,7.2vw,5.75rem)] font-bold leading-[0.95] tracking-[-0.04em] text-white">
-                  {Array.from(activeSlide.title).map((char, idx) => (
-                    <span
-                      key={`${activeSlide.id}-${idx}`}
-                      className="inline-block overflow-hidden"
-                    >
-                      <motion.span
-                        className="inline-block will-change-transform"
-                        initial={reduceMotion ? { y: "0%" } : { y: "108%" }}
-                        animate={{ y: "0%" }}
-                        transition={{
-                          duration: 0.48,
-                          delay: reduceMotion ? 0 : idx * 0.028,
-                          ease: EASE_OUT,
-                        }}
-                      >
-                        {char === " " ? "\u00A0" : char}
-                      </motion.span>
-                    </span>
-                  ))}
+                <h3
+                  className="text-balance text-[clamp(2.75rem,7.2vw,5.5rem)] font-bold leading-[0.96] tracking-[-0.04em]"
+                  style={{ color: fg }}
+                >
+                  {activeSlide.title}
                 </h3>
 
                 {activeSlide.description && (
-                  <motion.p
-                    initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.36, delay: 0.14, ease: EASE_OUT }}
-                    className="max-w-lg text-sm leading-relaxed text-zinc-200/90 sm:text-base"
+                  <p
+                    className="max-w-xl text-pretty text-sm font-medium leading-relaxed sm:text-base"
+                    style={{ color: mutedFg }}
                   >
                     {activeSlide.description}
-                  </motion.p>
+                  </p>
+                )}
+
+                {activeSlide.tags && activeSlide.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {activeSlide.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border px-3 py-1 font-mono text-[11px] font-medium"
+                        style={{
+                          backgroundColor: chipBg,
+                          borderColor: chipBorder,
+                          color: fg,
+                        }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 )}
 
                 {activeSlide.actions && (
-                  <motion.div
-                    initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.36, delay: 0.22, ease: EASE_OUT }}
-                    className="pointer-events-auto mt-1 flex flex-wrap items-center gap-2.5"
-                  >
+                  <div className="pointer-events-auto mt-1 flex flex-wrap items-center gap-2.5">
                     {activeSlide.actions}
-                  </motion.div>
+                  </div>
                 )}
               </motion.div>
             </AnimatePresence>
@@ -279,22 +295,11 @@ export default function ParallaxStripSlider({
 
           {/* Right: Counter + Prev/Next Controls */}
           <div className="pointer-events-auto flex w-full items-center justify-between gap-5 lg:w-auto lg:justify-end">
-            <div className="flex items-center gap-1.5 font-mono text-xs tabular-nums text-white/75">
-              <span className="inline-block h-[1.2em] w-[2.2ch] overflow-hidden text-right text-sm font-semibold text-white">
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={`num-${safeActive}`}
-                    initial={reduceMotion ? { y: 0 } : { y: "100%" }}
-                    animate={{ y: "0%" }}
-                    exit={reduceMotion ? { y: 0 } : { y: "-100%" }}
-                    transition={{ duration: 0.32, ease: EASE_OUT }}
-                    className="block"
-                  >
-                    {String(safeActive + 1).padStart(2, "0")}
-                  </motion.span>
-                </AnimatePresence>
+            <div className="flex items-center gap-1.5 font-mono text-xs tabular-nums" style={{ color: mutedFg }}>
+              <span className="text-sm font-bold" style={{ color: fg }}>
+                {String(safeActive + 1).padStart(2, "0")}
               </span>
-              <span className="text-white/40">/</span>
+              <span>/</span>
               <span>{String(total).padStart(2, "0")}</span>
             </div>
 
@@ -304,14 +309,20 @@ export default function ParallaxStripSlider({
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous project"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md transition-[background-color,border-color,transform] hover:border-white/50 hover:bg-white hover:text-zinc-950 active:scale-95"
+                  title="Previous project"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-[opacity,transform] hover:opacity-80 active:scale-95"
+                  style={{
+                    borderColor: chipBorder,
+                    backgroundColor: chipBg,
+                    color: fg,
+                  }}
                 >
                   <svg
                     className="h-4 w-4"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"
@@ -323,14 +334,20 @@ export default function ParallaxStripSlider({
                   type="button"
                   onClick={handleNext}
                   aria-label="Next project"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md transition-[background-color,border-color,transform] hover:border-white/50 hover:bg-white hover:text-zinc-950 active:scale-95"
+                  title="Next project"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-[opacity,transform] hover:opacity-80 active:scale-95"
+                  style={{
+                    borderColor: chipBorder,
+                    backgroundColor: chipBg,
+                    color: fg,
+                  }}
                 >
                   <svg
                     className="h-4 w-4"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"
@@ -343,9 +360,34 @@ export default function ParallaxStripSlider({
           </div>
         </div>
 
-        {/* Subtle interactive clue */}
-        <p className="mt-5 hidden text-[11px] font-medium tracking-wide text-white/45 sm:block">
-          Scroll to slice through projects · Click either side to step
+        {/* Clickable step bar */}
+        {onStep && total > 1 && (
+          <div className="pointer-events-auto mx-auto mt-5 flex w-full max-w-6xl items-center gap-2" role="tablist" aria-label="Select project">
+            {slides.map((slide, idx) => {
+              const selected = idx === safeActive;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-label={`Jump to ${slide.title}`}
+                  onClick={() => onStep(idx)}
+                  className="group flex-1 cursor-pointer rounded-sm py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                >
+                  <span
+                    className="block h-[3px] w-full rounded-full transition-colors duration-200"
+                    style={{
+                      backgroundColor: selected ? fg : ruleFg,
+                    }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <p className="mx-auto mt-2 hidden w-full max-w-6xl text-[11px] font-medium tracking-wide sm:block" style={{ color: mutedFg }}>
+          Scroll, click either side, or use arrow keys to switch projects
         </p>
       </div>
     </div>
